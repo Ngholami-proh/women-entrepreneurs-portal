@@ -1,0 +1,15 @@
+import Link from "next/link";
+import { BookOpen, Pencil, Eye, Trash2, CheckCircle, Ban } from "lucide-react";
+import { listCatalogs } from "@/lib/catalog-data";
+import { db } from "@/db";
+import { catalogPages } from "@/db/schema";
+import { eq, count } from "drizzle-orm";
+import CatalogSettingsForm from "@/components/catalog/CatalogSettingsForm";
+import ConfirmForm from "@/components/ConfirmForm";
+import { deleteCatalog, toggleCatalog } from "@/lib/catalog-actions";
+export const dynamic="force-dynamic";
+export const metadata={title:"مدیریت کاتالوگ دیجیتال | بانوان کارآفرین شهر"};
+export default async function AdminCatalog(){
+  const catalogs=await listCatalogs(); const counts=await db.select({catalogId:catalogPages.catalogId,c:count()}).from(catalogPages).groupBy(catalogPages.catalogId);const map=new Map(counts.map(c=>[c.catalogId,Number(c.c)]));
+  return <main><div className="flex items-center gap-3 mb-5"><span className="w-11 h-11 rounded-2xl bg-[#F2C744] grid place-items-center"><BookOpen size={23}/></span><div><h1 className="text-[24px] font-black">مدیریت کاتالوگ دیجیتال</h1><p className="text-[#777] text-sm mt-1">ایجاد، انتشار و مدیریت کاتالوگ‌های ورق‌زن با صفحات متصل به پروفایل هنرمندان</p></div></div><div className="grid sm:grid-cols-2 gap-4 mb-6">{catalogs.map(c=><article key={c.id} className="bg-white rounded-[24px] border overflow-hidden"><div className="relative h-40"><img src={c.coverImage} alt={c.title} className="w-full h-full object-cover"/><span className={`absolute top-3 right-3 text-xs font-black px-3 py-1.5 rounded-full ${c.isActive?"bg-green-100 text-green-700":"bg-gray-100 text-gray-600"}`}>{c.isActive?"فعال و منتشرشده":"غیرفعال"}</span></div><div className="p-5"><h2 className="font-black">{c.title}</h2><p className="text-xs text-[#777] mt-1 leading-6 line-clamp-2">{c.description}</p><p className="text-xs text-[#8e7114] font-bold mt-2">{(map.get(c.id)||0).toLocaleString("fa-IR")} هنرمند • قالب {c.template==="classic"?"کلاسیک":c.template==="gallery"?"گالری":"سرمقاله"}</p><div className="flex flex-wrap gap-2 mt-4"><Link href={`/admin/catalog/${c.id}`} className="bg-[#292929] text-white text-xs font-bold px-4 py-2 rounded-full flex gap-1 items-center"><Pencil size={14}/>مدیریت صفحات</Link><Link href={`/catalog?catalog=${c.slug}&preview=1`} target="_blank" className="border text-xs font-bold px-4 py-2 rounded-full flex gap-1 items-center"><Eye size={14}/>پیش‌نمایش</Link><form action={toggleCatalog}><input type="hidden" name="id" value={c.id}/><button className="bg-amber-50 text-[#8e7114] text-xs font-bold px-4 py-2 rounded-full flex gap-1 items-center">{c.isActive?<Ban size={14}/>:<CheckCircle size={14}/>} {c.isActive?"غیرفعال":"فعال"}</button></form><ConfirmForm action={deleteCatalog} message="کاتالوگ و صفحات آن حذف شوند؟ پروفایل هنرمندان حذف نمی‌شوند."><input type="hidden" name="id" value={c.id}/><button className="bg-red-50 text-red-600 text-xs font-bold px-4 py-2 rounded-full flex gap-1 items-center"><Trash2 size={14}/>حذف</button></ConfirmForm></div></div></article>)}</div><CatalogSettingsForm/></main>;
+}

@@ -1,0 +1,17 @@
+﻿node_modules
+.next
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vercel
+playwright-report
+test-results
+tsconfig.tsbuildinfo
+
+.neon
+
+
+!.env.example
+
